@@ -154,7 +154,7 @@ struct AyahView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         } else {
             VStack(spacing: 8) {
-                Text("﴿\(a.text)﴾")
+                Text("\u{200F}﴿\(a.text)﴾\u{200F}")
                     .font(.system(size: fam == .systemLarge ? 32 : fam == .systemMedium ? 23 : 19, weight: .medium))
                     .foregroundStyle(st.p.fg)
                     .multilineTextAlignment(.center)
@@ -247,7 +247,7 @@ struct WaterView: View {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Image(systemName: "drop.fill").font(st.f(20)).foregroundStyle(st.p.accent)
                     Text("\(count)").font(st.f(42, .bold)).foregroundStyle(st.p.fg).contentTransition(.numericText())
-                    Text("/ \(goal)").font(st.f(17, .semibold)).foregroundStyle(st.p.sub)
+                    Text("من \(goal)").font(st.f(17, .semibold)).foregroundStyle(st.p.sub)
                 }
                 Bar(value: Double(count) / Double(max(1, goal)))
                 Spacer(minLength: 0)
@@ -498,15 +498,24 @@ struct DashView: View {
             }
         } else {
             VStack(spacing: 10) {
-                header(52)
+                header(46)
                 PrayerRow(d: d.prayer).frame(height: 84)
                 HStack(spacing: 10) {
                     box {
                         VStack(alignment: .leading, spacing: 5) {
-                            WHead(icon: "calendar", title: "الموعد الجاي")
-                            if let e = d.events?.first {
-                                Text(e.title).font(st.f(15, .bold)).foregroundStyle(st.p.fg).lineLimit(2)
-                                Text(e.allDay ? F.s(e.start, "EEEE d MMM") : F.s(e.start, "EEEE h:mm a")).font(st.f(12)).foregroundStyle(st.p.sub)
+                            WHead(icon: "calendar", title: "مواعيدك")
+                            if let list = d.events, !list.isEmpty {
+                                ForEach(list.prefix(2)) { e in
+                                    HStack(spacing: 7) {
+                                        Capsule().fill(Color(hex: e.rgb)).frame(width: 3)
+                                        VStack(alignment: .leading, spacing: 0) {
+                                            Text(e.title).font(st.f(14, .bold)).foregroundStyle(st.p.fg)
+                                            Text(e.allDay ? F.s(e.start, "EEEE d MMM") : F.s(e.start, "EEEE h:mm a")).font(st.f(11)).foregroundStyle(st.p.sub)
+                                        }
+                                        .lineLimit(1).minimumScaleFactor(0.7)
+                                    }
+                                    .frame(maxHeight: 34)
+                                }
                             } else {
                                 Text(d.events == nil ? "فعّل التقويم من التطبيق" : "ما عندك مواعيد").font(st.f(13)).foregroundStyle(st.p.sub)
                             }
@@ -518,6 +527,7 @@ struct DashView: View {
                             WHead(icon: d.device.charging ? "bolt.fill" : "iphone", title: "الجهاز")
                             line("البطارية", "\(Int(d.device.battery * 100))%", d.device.battery)
                             line("التخزين", "\(Int(d.device.used * 100))%", d.device.used)
+                            Text("متبقي \(F.int(Int(d.device.free))) GB").font(st.f(12)).foregroundStyle(st.p.sub).padding(.top, 2)
                             Spacer(minLength: 0)
                         }
                     }
@@ -553,7 +563,7 @@ struct DashView: View {
 
     private func header(_ s: CGFloat) -> some View {
         HStack(alignment: .center) {
-            BigTime(date: d.now, size: s)
+            BigTime(date: d.now, size: s).layoutPriority(1)
             VStack(alignment: .leading, spacing: 1) {
                 Text(F.s(d.now, "EEEE d MMMM")).font(st.f(13, .semibold)).foregroundStyle(st.p.fg)
                 Text(F.hijri(d.now, "d MMMM yyyy", offset: d.offset)).font(st.f(11)).foregroundStyle(st.p.sub)

@@ -370,6 +370,36 @@ struct Device {
 // MARK: - الصور
 
 enum PhotoLoader {
+    /// منظر مرسوم للمعاينة قبل ما تختار صورك
+    static let sample: UIImage = {
+        let size = CGSize(width: 728, height: 764)
+        let f = UIGraphicsImageRendererFormat()
+        f.scale = 1
+        return UIGraphicsImageRenderer(size: size, format: f).image { r in
+            let c = r.cgContext
+            func col(_ h: UInt32) -> CGColor {
+                CGColor(srgbRed: CGFloat((h >> 16) & 255) / 255, green: CGFloat((h >> 8) & 255) / 255, blue: CGFloat(h & 255) / 255, alpha: 1)
+            }
+            let sky = [col(0x2B3A78), col(0xC96A7B), col(0xFFC98A)] as CFArray
+            if let g = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB), colors: sky, locations: [0, 0.5, 0.75]) {
+                c.drawLinearGradient(g, start: .zero, end: CGPoint(x: 0, y: size.height), options: [])
+            }
+            c.setFillColor(col(0xFFF0C9))
+            c.fillEllipse(in: CGRect(x: 430, y: 330, width: 120, height: 120))
+            for (i, h) in [UInt32(0x8E4A66), 0x5A3158, 0x2A1C3E].enumerated() {
+                let base = CGFloat(440 + i * 75)
+                c.setFillColor(col(h))
+                c.move(to: CGPoint(x: 0, y: size.height))
+                for x in stride(from: CGFloat(0), through: size.width, by: 8) {
+                    let y = base + sin(x / CGFloat(120 - i * 18) + CGFloat(i) * 2) * CGFloat(34 - i * 6)
+                    c.addLine(to: CGPoint(x: x, y: y))
+                }
+                c.addLine(to: CGPoint(x: size.width, y: size.height))
+                c.fillPath()
+            }
+        }
+    }()
+
     static var allowed: Bool {
         let s = PHPhotoLibrary.authorizationStatus(for: .readWrite)
         return s == .authorized || s == .limited

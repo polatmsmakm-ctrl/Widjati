@@ -285,7 +285,7 @@ struct CountdownView: View {
     }
     private var sub: String {
         if days == 0 { return "اليوم!" }
-        return days > 0 ? "\(F.days(days)) باقي" : "\(F.days(-days)) مضت"
+        return days > 0 ? "\(F.days(days)) باقي" : "\(F.days(-days)) مضى"
     }
 
     var body: some View {
@@ -367,7 +367,7 @@ struct ProgressView2: View {
             AccRing(value: part(.year), icon: "calendar", text: "\(Int(part(.year) * 100))%")
         case .systemMedium:
             VStack(spacing: 8) {
-                WHead(icon: "circle.grid.3x3.fill", title: "سنة \(year)", trailing: "باقي \(total - doy) \(F.days(total - doy)) · \(Int(part(.year) * 100))%")
+                WHead(icon: "circle.grid.3x3.fill", title: "سنة \(year)", trailing: (total == doy ? "آخر يوم" : "باقي \(F.daysText(total - doy))") + " · " + F.pct(part(.year)))
                 dots
             }
         default:
@@ -466,8 +466,8 @@ struct MoonView: View {
                 MoonDisc(phase: p).aspectRatio(1, contentMode: .fit)
                 VStack(alignment: .leading, spacing: 5) {
                     Text(Moon.name(p)).font(st.f(24, .bold)).foregroundStyle(st.p.fg)
-                    Text("الإضاءة \(Int(Moon.light(p) * 100))%").font(st.f(15, .medium)).foregroundStyle(st.p.accent)
-                    Text(left == 0 ? "البدر الليلة" : "البدر بعد \(left) \(F.days(left))").font(st.f(14)).foregroundStyle(st.p.sub)
+                    Text("الإضاءة \(F.pct(Moon.light(p)))").font(st.f(15, .medium)).foregroundStyle(st.p.accent)
+                    Text(left == 0 ? "البدر الليلة" : "البدر بعد \(F.daysText(left))").font(st.f(14)).foregroundStyle(st.p.sub)
                     Text(F.hijri(date)).font(st.f(13)).foregroundStyle(st.p.sub)
                 }
                 .lineLimit(1).minimumScaleFactor(0.6)
@@ -477,7 +477,7 @@ struct MoonView: View {
             VStack(spacing: 6) {
                 MoonDisc(phase: p).frame(maxHeight: .infinity)
                 Text(Moon.name(p)).font(st.f(15, .semibold)).foregroundStyle(st.p.fg)
-                Text("الإضاءة \(Int(Moon.light(p) * 100))%").font(st.f(12)).foregroundStyle(st.p.sub)
+                Text("الإضاءة \(F.pct(Moon.light(p)))").font(st.f(12)).foregroundStyle(st.p.sub)
             }
             .lineLimit(1).minimumScaleFactor(0.6)
         }

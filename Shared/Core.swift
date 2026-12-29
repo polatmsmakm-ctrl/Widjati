@@ -36,11 +36,17 @@ enum F {
     }
     static func int(_ v: Int) -> String { num(Double(v), 0) }
 
-    /// صيغة العدد العربية: يوم، يومين، أيام
+    /// نسبة تظهر بترتيب ثابت داخل النص العربي
+    static func pct(_ v: Double) -> String { "\u{200E}\(Int((v * 100).rounded(.down)))%\u{200E}" }
+
+    /// "يوم واحد"، "يومين"، "٥ أيام"
+    static func daysText(_ n: Int) -> String {
+        n == 1 ? "يوم واحد" : n == 2 ? "يومين" : "\(n) \(days(n))"
+    }
+
+    /// تمييز العدد: ٣ أيام، ٢٤ يوم
     static func days(_ n: Int) -> String {
         switch n {
-        case 1: return "يوم"
-        case 2: return "يومان"
         case 3...10: return "أيام"
         default: return n % 100 >= 3 && n % 100 <= 10 ? "أيام" : "يوم"
         }

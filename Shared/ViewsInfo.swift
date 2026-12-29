@@ -161,7 +161,7 @@ struct RatesView: View {
     var body: some View {
         if let r {
             VStack(spacing: 7) {
-                WHead(icon: "arrow.left.arrow.right", title: fam == .systemSmall ? base.arabic : "الأسعار بالـ\(base.arabic)",
+                WHead(icon: "arrow.left.arrow.right", title: fam == .systemSmall ? base.arabic : "الأسعار (\(base.arabic))",
                       trailing: fam == .systemSmall ? "" : F.s(r.fetched, "h:mm a"))
                 if fam == .systemMedium {
                     let all = rows
@@ -181,11 +181,21 @@ struct RatesView: View {
         }
     }
 
+    @ViewBuilder private func icon(_ flag: String, _ s: CGFloat) -> some View {
+        if flag == "🪙" {
+            Circle().fill(LinearGradient(colors: [Color(hex: 0xFFE59A), Color(hex: 0xD49A2A)], startPoint: .top, endPoint: .bottom))
+                .overlay(Circle().strokeBorder(Color(hex: 0xA87416).opacity(0.7), lineWidth: 1.5).padding(1.5))
+                .frame(width: s, height: s)
+        } else {
+            Text(flag).font(.system(size: s))
+        }
+    }
+
     private func column(_ rows: [(flag: String, name: String, value: String)]) -> some View {
         VStack(spacing: 0) {
             ForEach(Array(rows.enumerated()), id: \.offset) { _, x in
                 HStack(spacing: 6) {
-                    Text(x.flag).font(.system(size: fam == .systemLarge ? 20 : 15))
+                    icon(x.flag, fam == .systemLarge ? 20 : 15)
                     if fam != .systemSmall || x.flag == "🪙" { Text(x.name).font(st.f(fam == .systemLarge ? 16 : 13, .medium)).foregroundStyle(st.p.fg) }
                     Spacer(minLength: 2)
                     Text(x.value).font(st.f(fam == .systemLarge ? 17 : 15, .bold)).monospacedDigit().foregroundStyle(st.p.accent).widgetAccentable()

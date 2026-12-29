@@ -326,7 +326,7 @@ struct PhotoData { var image: UIImage?; var allowed: Bool }
 struct PhotoWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(kind: "photo", intent: PhotoIntent.self, provider: GProvider<PhotoIntent, PhotoData>(
-            sample: { _ in PhotoData(image: nil, allowed: true) },
+            sample: { _ in PhotoData(image: PhotoLoader.sample, allowed: true) },
             make: { c, x in
                 let step = c.rotation.seconds
                 let slot = floor(Date().timeIntervalSince1970 / step)
