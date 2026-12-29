@@ -176,8 +176,15 @@ struct Weather: Codable {
 
     static var sample: Weather {
         let now = Date()
-        let h = (1...8).map { Hour(t: now.addingTimeInterval(Double($0) * 3600), temp: 19 - Double($0) * 0.7, code: $0 % 3 == 0 ? 2 : 0, day: $0 < 3) }
-        let d = (0..<7).map { Day(t: now.addingTimeInterval(Double($0) * 86400), hi: 20 + Double($0 % 3), lo: 9 + Double($0 % 2), code: [0, 1, 2, 61, 3, 0, 0][$0]) }
+        let codes = [0, 1, 2, 61, 3, 0, 0]
+        let h: [Hour] = (1...8).map { (i: Int) -> Hour in
+            let temp: Double = 19 - Double(i) * 0.7
+            return Hour(t: now.addingTimeInterval(Double(i) * 3600), temp: temp, code: i % 3 == 0 ? 2 : 0, day: i < 3)
+        }
+        let d: [Day] = (0..<7).map { (i: Int) -> Day in
+            let hi = Double(20 + i % 3), lo = Double(9 + i % 2)
+            return Day(t: now.addingTimeInterval(Double(i) * 86400), hi: hi, lo: lo, code: codes[i])
+        }
         return Weather(place: CityChoice.kuwait.fixed, temp: 19, feels: 17, humidity: 48, wind: 14, code: 1, isDay: true, hours: h, days: d, fetched: now)
     }
 }
