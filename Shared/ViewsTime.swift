@@ -141,7 +141,8 @@ struct WorldClockView: View {
         if m == 0 { return "نفس توقيتك" }
         let h = abs(m) / 60, r = abs(m) % 60
         let minutes = r > 0 ? ":" + String(format: "%02d", r) : ""
-        return "\u{200E}" + (m > 0 ? "+" : "−") + "\(h)\(minutes)\u{200E} س"
+        let sign = m > 0 ? "+" : "−"
+        return rtl("\u{200E}\(sign)\(h)\(minutes)\u{200E} س")
     }
 
     var body: some View {
