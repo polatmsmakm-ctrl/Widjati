@@ -33,7 +33,7 @@ struct PrayerView: View {
     var body: some View {
         switch fam {
         case .accessoryInline:
-            Label("\(d.nextName) \(F.s(d.nextAt, "h:mm a", tz: tz))", systemImage: d.next.symbol)
+            Label(rtl("\(d.nextName) \(F.s(d.nextAt, "h:mm a", tz: tz))"), systemImage: d.next.symbol)
         case .accessoryCircular:
             ProgressView(timerInterval: d.prevAt...max(d.nextAt, d.prevAt.addingTimeInterval(1)), countsDown: false) { EmptyView() } currentValueLabel: {
                 VStack(spacing: 0) {
@@ -45,7 +45,7 @@ struct PrayerView: View {
             .progressViewStyle(.circular)
         case .accessoryRectangular:
             VStack(alignment: .leading, spacing: 1) {
-                Label("\(d.nextName) \(F.s(d.nextAt, "h:mm a", tz: tz))", systemImage: d.next.symbol).font(.system(size: 15, weight: .bold)).widgetAccentable()
+                Label(rtl("\(d.nextName) \(F.s(d.nextAt, "h:mm a", tz: tz))"), systemImage: d.next.symbol).font(.system(size: 15, weight: .bold)).widgetAccentable()
                 HStack(spacing: 4) { Text("باقي"); timer }.font(.system(size: 14, weight: .medium))
                 ProgressView(timerInterval: d.prevAt...max(d.nextAt, d.prevAt.addingTimeInterval(1)), countsDown: false) { EmptyView() } currentValueLabel: { EmptyView() }
             }
@@ -60,7 +60,7 @@ struct PrayerView: View {
                     Spacer()
                     VStack(alignment: .trailing, spacing: 0) {
                         timer.font(st.f(23, .bold)).foregroundStyle(st.p.accent).multilineTextAlignment(.trailing).widgetAccentable()
-                        Text("\(d.place.name) · \(F.hijri(d.now, "d MMMM", offset: d.offset))").font(st.f(11)).foregroundStyle(st.p.sub)
+                        Text(rtl("\(d.place.name) · \(F.hijri(d.now, "d MMMM", offset: d.offset))")).font(st.f(11)).foregroundStyle(st.p.sub)
                     }
                 }
                 .lineLimit(1).minimumScaleFactor(0.6)
@@ -191,7 +191,7 @@ struct TasbihView: View {
                 WButton(.add(key)) { ring }.aspectRatio(1, contentMode: .fit)
                 VStack(alignment: .leading, spacing: 8) {
                     Text(dhikr.text).font(st.f(23, .bold)).foregroundStyle(st.p.fg).lineLimit(2).minimumScaleFactor(0.6)
-                    Text("اليوم \(F.int(count)) · الدورة \(target)").font(st.f(13)).foregroundStyle(st.p.sub)
+                    Text(rtl("اليوم \(F.int(count)) · الدورة \(target)")).font(st.f(13)).foregroundStyle(st.p.sub)
                     WButton(.reset(key)) {
                         Label("تصفير", systemImage: "arrow.counterclockwise").font(st.f(13, .semibold)).foregroundStyle(st.p.fg)
                             .padding(.horizontal, 14).padding(.vertical, 8).background(st.p.track, in: Capsule())
@@ -247,7 +247,7 @@ struct WaterView: View {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Image(systemName: "drop.fill").font(st.f(20)).foregroundStyle(st.p.accent)
                     Text("\(count)").font(st.f(42, .bold)).foregroundStyle(st.p.fg).contentTransition(.numericText())
-                    Text("من \(goal)").font(st.f(17, .semibold)).foregroundStyle(st.p.sub)
+                    Text(rtl("من \(goal)")).font(st.f(17, .semibold)).foregroundStyle(st.p.sub)
                 }
                 Bar(value: Double(count) / Double(max(1, goal)))
                 Spacer(minLength: 0)
@@ -527,7 +527,7 @@ struct DashView: View {
                             WHead(icon: d.device.charging ? "bolt.fill" : "iphone", title: "الجهاز")
                             line("البطارية", "\(Int(d.device.battery * 100))%", d.device.battery)
                             line("التخزين", "\(Int(d.device.used * 100))%", d.device.used)
-                            Text("متبقي \(F.int(Int(d.device.free))) GB").font(st.f(12)).foregroundStyle(st.p.sub).padding(.top, 2)
+                            Text(rtl("متبقي \(F.int(Int(d.device.free))) GB")).font(st.f(12)).foregroundStyle(st.p.sub).padding(.top, 2)
                             Spacer(minLength: 0)
                         }
                     }
@@ -568,7 +568,7 @@ struct DashView: View {
                 Text(F.s(d.now, "EEEE d MMMM")).font(st.f(13, .semibold)).foregroundStyle(st.p.fg)
                 Text(F.hijri(d.now, "d MMMM yyyy", offset: d.offset)).font(st.f(11)).foregroundStyle(st.p.sub)
             }
-            Spacer(minLength: 4)
+            Spacer(minLength: 10)
             if let w = d.weather {
                 WxIcon(code: w.code, day: w.isDay, size: 20)
                 Text("\(Int(w.temp.rounded()))°").font(st.f(25, .bold)).foregroundStyle(st.p.fg)

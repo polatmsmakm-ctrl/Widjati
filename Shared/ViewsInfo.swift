@@ -24,7 +24,7 @@ struct WeatherView: View {
     @Environment(\.fam) private var fam
     let w: Weather?
 
-    private func t(_ v: Double) -> String { "\(Int(v.rounded()))°" }
+    private func t(_ v: Double) -> String { "\u{200E}\(Int(v.rounded()))°\u{200E}" }
 
     var body: some View {
         if let w { content(w) } else {
@@ -36,14 +36,14 @@ struct WeatherView: View {
     @ViewBuilder private func content(_ w: Weather) -> some View {
         switch fam {
         case .accessoryInline:
-            Label("\(t(w.temp)) \(Weather.text(w.code))", systemImage: Weather.symbol(w.code, w.isDay))
+            Label(rtl("\(t(w.temp)) \(Weather.text(w.code))"), systemImage: Weather.symbol(w.code, w.isDay))
         case .accessoryCircular:
             Gauge(value: min(max(w.temp, w.lo), max(w.hi, w.lo + 1)), in: w.lo...max(w.hi, w.lo + 1)) {
                 Image(systemName: Weather.symbol(w.code, w.isDay))
             } currentValueLabel: { Text(t(w.temp)) } minimumValueLabel: { Text("\(Int(w.lo.rounded()))") } maximumValueLabel: { Text("\(Int(w.hi.rounded()))") }
             .gaugeStyle(.accessoryCircular)
         case .accessoryRectangular:
-            AccRect(icon: Weather.symbol(w.code, w.isDay), title: w.place.name, line1: Text("\(t(w.temp)) \(Weather.text(w.code))"),
+            AccRect(icon: Weather.symbol(w.code, w.isDay), title: w.place.name, line1: Text(rtl("\(t(w.temp)) \(Weather.text(w.code))")),
                     line2: "العظمى \(t(w.hi)) · الصغرى \(t(w.lo))")
         case .systemSmall:
             VStack(alignment: .leading, spacing: 0) {
@@ -78,7 +78,7 @@ struct WeatherView: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(w.place.name).font(st.f(15, .bold)).foregroundStyle(st.p.fg)
                 Text(Weather.text(w.code)).font(st.f(13, .medium)).foregroundStyle(st.p.accent)
-                Text("تحس كأنها \(t(w.feels))").font(st.f(12)).foregroundStyle(st.p.sub)
+                Text(rtl("تحس كأنها \(t(w.feels))")).font(st.f(12)).foregroundStyle(st.p.sub)
             }
             Spacer(minLength: 0)
             VStack(alignment: .trailing, spacing: 3) {
@@ -225,7 +225,7 @@ struct EventsView: View {
     var body: some View {
         if let items {
             if fam == .accessoryInline {
-                if let e = items.first { Label("\(e.title) · \(when(e))", systemImage: "calendar") } else { Label("ما عندك مواعيد", systemImage: "calendar") }
+                if let e = items.first { Label(rtl("\(e.title) · \(when(e))"), systemImage: "calendar") } else { Label("ما عندك مواعيد", systemImage: "calendar") }
             } else if fam == .accessoryRectangular {
                 if let e = items.first { AccRect(icon: "calendar", title: when(e), line1: Text(e.title), line2: items.count > 1 ? "بعده: \(items[1].title)" : "") }
                 else { AccRect(icon: "calendar", title: "المواعيد", line1: Text("ما عندك شي"), line2: "") }
@@ -324,7 +324,7 @@ struct StepsView: View {
             let v = Double(s.today) / Double(max(1, goal))
             switch fam {
             case .accessoryCircular: AccRing(value: v, icon: "figure.walk", text: s.today >= 1000 ? String(format: "%.1fk", Double(s.today) / 1000) : "\(s.today)")
-            case .accessoryInline: Label("\(F.int(s.today)) خطوة", systemImage: "figure.walk")
+            case .accessoryInline: Label(rtl("\(F.int(s.today)) خطوة"), systemImage: "figure.walk")
             case .systemMedium:
                 HStack(spacing: 16) {
                     ring(s, v).aspectRatio(1, contentMode: .fit)
@@ -361,7 +361,7 @@ struct StepsView: View {
             VStack(spacing: 1) {
                 Image(systemName: "figure.walk").font(st.f(17, .semibold)).foregroundStyle(st.p.accent)
                 Text(F.int(s.today)).font(st.f(25, .bold)).foregroundStyle(st.p.fg)
-                Text("من \(F.int(goal))").font(st.f(11)).foregroundStyle(st.p.sub)
+                Text(rtl("من \(F.int(goal))")).font(st.f(11)).foregroundStyle(st.p.sub)
             }
             .lineLimit(1).minimumScaleFactor(0.5)
         }
@@ -381,15 +381,15 @@ struct DeviceView: View {
     var body: some View {
         switch fam {
         case .accessoryCircular: AccRing(value: d.battery, icon: d.charging ? "bolt.fill" : "iphone", text: "\(Int((d.battery * 100).rounded()))")
-        case .accessoryInline: Label("البطارية \(pct)", systemImage: icon)
+        case .accessoryInline: Label(rtl("البطارية \(pct)"), systemImage: icon)
         case .systemMedium:
             HStack(spacing: 18) {
                 battery.aspectRatio(1, contentMode: .fit)
                 VStack(alignment: .leading, spacing: 9) {
                     WHead(icon: "internaldrive.fill", title: "التخزين", trailing: "\(Int(d.used * 100))%")
                     Bar(value: d.used, height: 9)
-                    Text("متبقي \(F.int(Int(d.free))) GB").font(st.f(20, .bold)).foregroundStyle(st.p.fg)
-                    Text("من أصل \(F.int(Int(d.total))) GB").font(st.f(13)).foregroundStyle(st.p.sub)
+                    Text(rtl("متبقي \(F.int(Int(d.free))) GB")).font(st.f(20, .bold)).foregroundStyle(st.p.fg)
+                    Text(rtl("من أصل \(F.int(Int(d.total))) GB")).font(st.f(13)).foregroundStyle(st.p.sub)
                 }
                 .lineLimit(1).minimumScaleFactor(0.6)
             }

@@ -140,7 +140,8 @@ struct WorldClockView: View {
         let m = (p.zone.secondsFromGMT(for: date) - TimeZone.current.secondsFromGMT(for: date)) / 60
         if m == 0 { return "نفس توقيتك" }
         let h = abs(m) / 60, r = abs(m) % 60
-        return (m > 0 ? "+" : "−") + "\(h)" + (r > 0 ? ":\(String(format: "%02d", r))" : "") + " س"
+        let minutes = r > 0 ? ":" + String(format: "%02d", r) : ""
+        return "\u{200E}" + (m > 0 ? "+" : "−") + "\(h)\(minutes)\u{200E} س"
     }
 
     var body: some View {
@@ -233,7 +234,7 @@ struct DateView: View {
     var body: some View {
         switch fam {
         case .accessoryInline:
-            Text("\(F.s(date, "EEE d MMM")) · \(F.hijri(date, "d MMMM", offset: offset))")
+            Text(rtl("\(F.s(date, "EEE d MMM")) · \(F.hijri(date, "d MMMM", offset: offset))"))
         case .accessoryRectangular:
             AccRect(icon: "calendar", title: F.s(date, "EEEE"), line1: Text(F.s(date, "d MMMM yyyy")), line2: F.hijri(date, offset: offset))
         case .systemMedium:
@@ -291,7 +292,7 @@ struct CountdownView: View {
     var body: some View {
         switch fam {
         case .accessoryInline:
-            Label(days == 0 ? "\(title) اليوم" : "\(title): \(abs(days)) \(sub)", systemImage: icon.symbol)
+            Label(rtl(days == 0 ? "\(title) اليوم" : "\(title): \(abs(days)) \(sub)"), systemImage: icon.symbol)
         case .accessoryCircular:
             ZStack {
                 AccessoryWidgetBackground()
@@ -303,7 +304,7 @@ struct CountdownView: View {
                 .padding(4)
             }
         case .accessoryRectangular:
-            AccRect(icon: icon.symbol, title: title, line1: Text(days == 0 ? "اليوم!" : "\(abs(days)) \(sub)"), line2: F.s(target, "EEEE d MMMM"))
+            AccRect(icon: icon.symbol, title: title, line1: Text(rtl(days == 0 ? "اليوم!" : "\(abs(days)) \(sub)")), line2: F.s(target, "EEEE d MMMM"))
         case .systemMedium:
             HStack(spacing: 18) {
                 Image(systemName: icon.symbol).font(st.f(46, .semibold)).foregroundStyle(st.p.accent).widgetAccentable()
@@ -466,7 +467,7 @@ struct MoonView: View {
                 MoonDisc(phase: p).aspectRatio(1, contentMode: .fit)
                 VStack(alignment: .leading, spacing: 5) {
                     Text(Moon.name(p)).font(st.f(24, .bold)).foregroundStyle(st.p.fg)
-                    Text("الإضاءة \(F.pct(Moon.light(p)))").font(st.f(15, .medium)).foregroundStyle(st.p.accent)
+                    Text(rtl("الإضاءة \(F.pct(Moon.light(p)))")).font(st.f(15, .medium)).foregroundStyle(st.p.accent)
                     Text(left == 0 ? "البدر الليلة" : "البدر بعد \(F.daysText(left))").font(st.f(14)).foregroundStyle(st.p.sub)
                     Text(F.hijri(date)).font(st.f(13)).foregroundStyle(st.p.sub)
                 }
@@ -477,7 +478,7 @@ struct MoonView: View {
             VStack(spacing: 6) {
                 MoonDisc(phase: p).frame(maxHeight: .infinity)
                 Text(Moon.name(p)).font(st.f(15, .semibold)).foregroundStyle(st.p.fg)
-                Text("الإضاءة \(F.pct(Moon.light(p)))").font(st.f(12)).foregroundStyle(st.p.sub)
+                Text(rtl("الإضاءة \(F.pct(Moon.light(p)))")).font(st.f(12)).foregroundStyle(st.p.sub)
             }
             .lineLimit(1).minimumScaleFactor(0.6)
         }

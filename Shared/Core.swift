@@ -2,6 +2,9 @@ import Foundation
 
 let arLocale = Locale(identifier: "ar@numbers=latn")
 
+/// يثبّت اتجاه النص المخلوط بأرقام من اليمين لليسار، حتى لو لغة الجهاز إنجليزي
+func rtl(_ s: String) -> String { "\u{2067}\(s)\u{2069}" }
+
 enum F {
     static var greg: Calendar = {
         var c = Calendar(identifier: .gregorian)
